@@ -124,12 +124,12 @@ def main(argv: list[str] | None = None) -> int:
         print()
 
     if failure is None:
-        print(color(f"✔ {done} tests passed", "g") +
+        print(color(f"PASS: {done} tests passed", "g") +
               f"  ({elapsed:.1f}s, slowest solution run {worst * 1000:.0f} ms)")
         return 0
 
     f = failure
-    print(color(f"✘ {f.verdict} on seed {f.seed}", "r") + (f"  {f.detail}" if f.detail else ""))
+    print(color(f"FAIL: {f.verdict} on seed {f.seed}", "r") + (f"  {f.detail}" if f.detail else ""))
     if f.verdict in ("GENFAIL", "BRUTEFAIL", "INVALID"):
         return 3
 
@@ -137,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     if not a.no_shrink:
         small, evals = shrink(
             f.inp, lambda s: t.judge(s).verdict == f.verdict, a.max_shrink_tests)
-        print(color(f"  shrunk {len(f.inp)} → {len(small)} chars in {evals} evaluations", "y"))
+        print(color(f"  shrunk {len(f.inp)} -> {len(small)} chars in {evals} evaluations", "y"))
 
     final = t.judge(small)
     out.mkdir(parents=True, exist_ok=True)

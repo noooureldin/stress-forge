@@ -40,7 +40,7 @@ Then run the tester with three programs: the solution to check, a trusted brute-
 reference, and a generator. On Windows, run from the project directory with:
 
 ```cmd
-py -X utf8 -m stressforge examples\sol_buggy.cpp examples\brute.cpp examples\gen.cpp --validator examples\validator.py
+py -m stressforge examples\sol_buggy.cpp examples\brute.cpp examples\gen.cpp --validator examples\validator.py
 ```
 
 The demo command above is expected to find a bug. To see the passing example, use
@@ -49,7 +49,7 @@ The demo command above is expected to find a bug. To see the passing example, us
 For your own problem, edit or provide your own files and run:
 
 ```text
-py -X utf8 -m stressforge PATH_TO_YOUR_SOLUTION PATH_TO_YOUR_BRUTE PATH_TO_YOUR_GENERATOR
+py -m stressforge PATH_TO_YOUR_SOLUTION PATH_TO_YOUR_BRUTE PATH_TO_YOUR_GENERATOR
 ```
 
 The example files are for maximum subarray sum; they are not universal implementations.
