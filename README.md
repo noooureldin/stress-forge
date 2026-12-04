@@ -1,13 +1,12 @@
-# stressforge
+# Stressforge
 
-A stress tester for competitive programming. It generates random tests, compares your
-solution against a brute force, and when it finds a mismatch it **automatically shrinks
-the failing input to a minimal counterexample**.
+Stressforge is a C++ stress tester for competitive programming. It generates test
+inputs, compares a candidate solution with a trusted brute-force solution, and shrinks
+failing inputs to small counterexamples.
 
-```
-$ stressforge examples/sol_buggy.cpp examples/brute.cpp examples/gen.cpp --validator examples/validator.py
+```text
 FAIL: WA on seed 10
-  shrunk 9 -> 5 chars in 14 evaluations
+  shrunk 11 -> 5 chars in 14 evaluations
 
 minimal input:
 1
@@ -16,117 +15,126 @@ expected: -1
 got:      0
 ```
 
-The random failure (`n=2`, seed 10) is reduced to the one-element case that exposes the
-bug: Kadane's algorithm with `best = 0` on an all-negative array.
+The demo failure is caused by the candidate's Kadane implementation starting with
+`best = 0`, which is incorrect when every array value is negative.
 
-## Features
+## Build
 
-- Compiles C++ (content-hashed cache, so unchanged files are never rebuilt); also accepts `.py` scripts and prebuilt binaries
-- Time limit (`--tl`) and memory limit (`--ml`, via `RLIMIT_AS`) with distinct `TLE` / `MLE` / `RE` / `WA` verdicts
-- Parallel execution (`-j`) with deterministic results: the reported failure is always the lowest failing seed
-- Regression suites from existing `.in` files, run before generated tests
-- Custom checkers for problems with several valid answers, and float tolerance (`--eps`)
-- Input validator support so shrinking never drifts into illegal inputs
-- Zero runtime dependencies
-
-## Install and use
-
-Install from the project directory:
-
-```bash
-pip install -e .
-```
-
-Then run the tester with three programs: the solution to check, a trusted brute-force
-reference, and a generator. On Windows, run from the project directory with:
+You need a C++17 compiler. The recommended build uses CMake:
 
 ```cmd
-py -m stressforge examples\sol_buggy.cpp examples\brute.cpp examples\gen.cpp --validator examples\validator.py
+cmake -S . -B build
+cmake --build build --config Release
 ```
 
-The demo command above is expected to find a bug. To see the passing example, use
-`examples\sol_ok.cpp` in place of `examples\sol_buggy.cpp`.
+On Windows with MinGW, the executable is usually `build\stressforge.exe`. With a
+multi-configuration generator, it may be `build\Release\stressforge.exe`.
 
-For your own problem, edit or provide your own files and run:
+If CMake is not installed, compile directly with MinGW g++ from the project directory:
+
+```cmd
+mkdir build
+g++ -std=c++17 -O2 -Wall -Wextra -pedantic -pthread -Iinclude src\main.cpp src\process.cpp src\runner.cpp src\checker.cpp src\shrink.cpp src\paths.cpp -o build\stressforge.exe
+```
+
+On Linux or macOS, use the same source list with `/` path separators and an output path
+such as `build/stressforge`.
+
+## Run the demo
+
+From the project directory in Windows Command Prompt:
+
+```cmd
+build\stressforge.exe examples\sol_buggy.cpp examples\brute.cpp examples\gen.cpp --validator examples\validator.py
+```
+
+This command is expected to find a bug. To confirm the correct solution passes, replace
+`sol_buggy.cpp` with `sol_ok.cpp`. The C++ engine accepts C++ source, Python scripts,
+and executable programs for the solution, brute force, generator, checker, and
+validator. C++ source files are compiled with g++; Python scripts use `py -3` on
+Windows and `python3` on Linux/macOS. Set `STRESSFORGE_PYTHON` to use a specific
+interpreter.
+
+For your own problem, supply three programs:
 
 ```text
-py -m stressforge PATH_TO_YOUR_SOLUTION PATH_TO_YOUR_BRUTE PATH_TO_YOUR_GENERATOR
+stressforge SOLUTION BRUTE_FORCE GENERATOR
 ```
 
-The example files are for maximum subarray sum; they are not universal implementations.
-Adapt the generator and brute-force solution to the same input format and constraints as
-your problem. Add `--validator PATH_TO_VALIDATOR` when you have an input validator.
+The candidate and brute force must read the same test format from standard input. The
+generator receives its seed as `argv[1]` and writes one input to standard output. Adapt
+the example generator and brute force to your problem's format and constraints; the
+included maximum-subarray examples are not universal implementations.
 
-To rerun saved inputs as a regression suite, put `.in` files in a directory and run
-without a generator:
+## Options
+
+```text
+stressforge [options] SOL BRUTE [GEN]
+  -n, --tests N          number of generated tests (default 1000 with GEN)
+      --regression-dir D run sorted *.in files before generated tests
+      --seed N            first generator seed (default 1)
+      --tl SECONDS        solution time limit (default 2)
+      --ml MB             memory limit (default 256; POSIX only, 0 disables)
+  -j, --jobs N            parallel generated tests
+      --checker FILE      custom checker: checker input got expected
+      --validator FILE    reject invalid inputs during testing and shrinking
+      --eps VALUE         relative floating-point tolerance
+      --std STANDARD      C++ standard (default c++17)
+      --flags FLAGS       compiler flags (default -O2)
+      --no-shrink         keep the original failing input
+      --max-shrink-tests N maximum shrink evaluations (default 2000)
+  -o, --out DIR           output directory (default stress_out)
+  -V, --version           show version
+```
+
+A custom checker receives the input, candidate output, and brute-force output as three
+file paths; exit code 0 means the answer is accepted. A validator reads the test input
+from standard input; exit code 0 means it is legal. Validators prevent shrinking from
+changing a failing input into an invalid test.
+
+Regression input files are run before any generated tests. Run a regression suite only:
 
 ```cmd
-py -m stressforge path\to\solution.cpp path\to\brute.cpp --regression-dir tests\regression
+build\stressforge.exe path\to\solution.cpp path\to\brute.cpp --regression-dir tests\regression
 ```
 
-To run those fixed inputs before new random tests, include the generator:
+To run those fixed inputs and then generate more:
 
 ```cmd
-py -m stressforge path\to\solution.cpp path\to\brute.cpp path\to\gen.cpp --regression-dir tests\regression -n 1000
+build\stressforge.exe path\to\solution.cpp path\to\brute.cpp path\to\gen.cpp --regression-dir tests\regression -n 1000
 ```
 
-Stressforge checks top-level `.in` files in alphabetical order before generated tests. To
-keep a discovered bug from returning, copy `stress_out\min.in` into the regression
-directory. A failure from a saved input names that file in the console and `report.json`.
+Place `.in` files directly in the regression directory. When a regression file fails,
+Stressforge includes its name in the console output and `report.json`.
 
-On Linux or macOS, the equivalent command after installation is:
+## Results
 
-```bash
-stressforge SOL BRUTE [GEN] [--regression-dir DIR] [-n 1000] [--seed 1] [--tl 2] [--ml 256] [-j 8]
-                          [--checker chk.cpp] [--validator val.py] [--eps 1e-6]
-```
+On failure, Stressforge writes these files into the output directory:
 
-| File | Contract |
-|------|----------|
-| `SOL` | candidate solution; reads one test from stdin |
-| `GEN` | takes the seed as `argv[1]`, prints one test to stdout |
-| `BRUTE` | trusted slow solution; reads the same input from stdin |
-| `--regression-dir` | directory of saved `.in` files; GEN may be omitted for regression-only runs |
-| `--checker` | `chk <input> <sol_out> <brute_out>`, exit 0 = accepted |
-| `--validator` | reads the test on stdin, exit 0 = legal input |
+- `fail.in`: the original failing input
+- `min.in`: the smallest verified failing input found by the shrinker
+- `min.got` and `min.expected`: candidate and reference outputs
+- `report.json`: verdict, seed or regression filename, run count, and shrink details
 
-Artifacts go to `stress_out/`: `fail.in` (original), `min.in` (shrunk), `min.got`,
-`min.expected`, `report.json`. Exit codes: `0` all passed, `1` counterexample found,
-`2` setup/compile error, `3` generator/brute/validator problem.
+Exit codes are `0` for all tests passing, `1` for a counterexample, `2` for a setup or
+compilation error, and `3` for a generator, brute-force, or validator failure.
 
-## How shrinking works
+## Shrinking
 
-The shrinker is a black box over the predicate "does this input still produce the same
-verdict?". It runs three phases, each repeated until nothing changes:
-
-1. **ddmin on lines.** Zeller's delta debugging algorithm removes the largest chunks that keep the failure.
-2. **ddmin on tokens.** The same idea per token, preserving line structure.
-3. **Structure-aware reduction.** Plain deletion cannot shrink length-prefixed input (`n` followed by `n` numbers) because removing an element breaks the format. When an integer `v` equals the size of a later group, the shrinker decrements `v` and deletes an element in one step. Integers are then driven toward 0 (`0`, `1`, `v/2`, `v±1`).
-
-Candidates are memoised, and `--max-shrink-tests` bounds the total work. The smallest
-candidate that was *actually verified to fail* is always returned.
-
-**Why a validator matters.** In an early version the shrinker reduced the example to
-`n = 0`, which is illegal input where the brute force prints `LLONG_MIN`, so it counted as a
-"failure". Passing `--validator` rejects such candidates. If you skip it, make sure your
-brute force is well-defined on degenerate inputs.
-
-## Design decisions and limits
-
-- **Threads, not processes.** The work is dominated by subprocess waits, so a thread pool is enough and keeps the code simple.
-- **Throughput** is bounded by process spawn cost: roughly 80 tests/s on a 4-core sandbox. Fine for the small random tests stress testing is meant for, but not for heavy per-test workloads.
-- **Memory limits** use `RLIMIT_AS`, so they are POSIX-only (Linux/macOS) and measure address space rather than resident memory. Time limits are wall-clock.
-- **Shrinking is format-agnostic** and handles whitespace-separated integer formats. Strings, graphs given as edge lists, and similar can still be minimised via line/token deletion, but there is no special handling beyond the count-prefix heuristic.
+The shrinker reduces lines and tokens, then applies count-aware reductions for common
+length-prefixed inputs and simplifies integer values toward zero. It caches tested
+candidates and limits work with `--max-shrink-tests`. A candidate is only returned as
+the minimal input after it has been confirmed to preserve the failure.
 
 ## Tests
 
-```bash
-pip install -e ".[dev]" && pytest -q
-```
+Build and run the C++ unit and CLI smoke tests with:
 
-Unit tests cover ddmin, the shrinker (including length-prefixed input and the budget
-cap), and the float-tolerant comparison. An end-to-end test checks that the buggy example
-shrinks to exactly `1 / -1` and the correct one passes.
+```cmd
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
 
 ## License
 
