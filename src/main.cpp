@@ -58,7 +58,7 @@ void print_help() {
     std::cout
         << "usage: stressforge [options] SOL BRUTE [GEN]\n\n"
         << "Stress-test a solution against a brute force and shrink counterexamples.\n\n"
-        << "SOL and BRUTE accept C++ source, Python scripts, or executable files.\n"
+        << "SOL and BRUTE accept C++ source files or executable files.\n"
         << "GEN is optional when --regression-dir is provided.\n\n"
         << "options:\n"
         << "  -n, --tests N          number of generated tests (default 1000 with GEN)\n"

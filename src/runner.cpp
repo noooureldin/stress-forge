@@ -2,7 +2,6 @@
 #include "stressforge/paths.hpp"
 
 #include <algorithm>
-#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -90,18 +89,8 @@ Program Program::prepare(const std::string& source,
         }
         program.command_.push_back(executable);
     } else if (file_extension == ".py") {
-        const char* configured_python = std::getenv("STRESSFORGE_PYTHON");
-        if (configured_python && *configured_python) {
-            program.command_.push_back(configured_python);
-        } else {
-#ifdef _WIN32
-            program.command_.push_back("py");
-            program.command_.push_back("-3");
-#else
-            program.command_.push_back("python3");
-#endif
-        }
-        program.command_.push_back(path);
+        throw std::runtime_error(
+            "Python scripts are not supported; use C++ source or an executable");
     } else {
         program.command_.push_back(path);
     }

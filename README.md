@@ -45,15 +45,13 @@ such as `build/stressforge`.
 From the project directory in Windows Command Prompt:
 
 ```cmd
-build\stressforge.exe examples\sol_buggy.cpp examples\brute.cpp examples\gen.cpp --validator examples\validator.py
+build\stressforge.exe examples\sol_buggy.cpp examples\brute.cpp examples\gen.cpp --validator examples\validator.cpp
 ```
 
 This command is expected to find a bug. To confirm the correct solution passes, replace
-`sol_buggy.cpp` with `sol_ok.cpp`. The C++ engine accepts C++ source, Python scripts,
-and executable programs for the solution, brute force, generator, checker, and
-validator. C++ source files are compiled with g++; Python scripts use `py -3` on
-Windows and `python3` on Linux/macOS. Set `STRESSFORGE_PYTHON` to use a specific
-interpreter.
+`sol_buggy.cpp` with `sol_ok.cpp`. Stressforge is implemented in C++ and accepts C++
+source files or executable programs for the solution, brute force, generator, checker,
+and validator. C++ source files are compiled with g++.
 
 For your own problem, supply three programs:
 
@@ -65,6 +63,16 @@ The candidate and brute force must read the same test format from standard input
 generator receives its seed as `argv[1]` and writes one input to standard output. Adapt
 the example generator and brute force to your problem's format and constraints; the
 included maximum-subarray examples are not universal implementations.
+
+## Project layout
+
+- `src/main.cpp` reads the command-line options and coordinates each test run.
+- `src/runner.cpp` compiles C++ files and prepares programs to run.
+- `src/process.cpp` starts programs, passes input, and enforces time limits.
+- `src/checker.cpp` compares outputs or runs a custom checker.
+- `src/shrink.cpp` reduces a failing input while checking that it still fails.
+- `include/stressforge/` contains the shared declarations used by these source files.
+- `examples/` contains small C++ solutions, a generator, and a validator to learn from.
 
 ## Options
 

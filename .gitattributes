@@ -1,3 +1,2 @@
 *.cpp linguist-language=C++
 *.hpp linguist-language=C++
-examples/validator.py linguist-detectable=false

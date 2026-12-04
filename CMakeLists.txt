@@ -26,30 +26,23 @@ if(BUILD_TESTING)
     target_link_libraries(stressforge_core_tests PRIVATE stressforge_core)
     add_test(NAME stressforge_core_tests COMMAND stressforge_core_tests)
 
-    find_package(Python3 COMPONENTS Interpreter QUIET)
-    if(Python3_Interpreter_FOUND)
-        add_test(
-            NAME stressforge_cli_smoke
-            COMMAND "${CMAKE_COMMAND}" -E env
-                "STRESSFORGE_PYTHON=${Python3_EXECUTABLE}"
-                "$<TARGET_FILE:stressforge>"
-                "${CMAKE_CURRENT_SOURCE_DIR}/examples/sol_ok.cpp"
-                "${CMAKE_CURRENT_SOURCE_DIR}/examples/brute.cpp"
-                "${CMAKE_CURRENT_SOURCE_DIR}/examples/gen.cpp"
-                --validator "${CMAKE_CURRENT_SOURCE_DIR}/examples/validator.py"
-                --tests 8 --seed 10 --jobs 1
-                --out "${CMAKE_CURRENT_BINARY_DIR}/cli-smoke"
-        )
-        add_test(
-            NAME stressforge_regression_smoke
-            COMMAND "${CMAKE_COMMAND}" -E env
-                "STRESSFORGE_PYTHON=${Python3_EXECUTABLE}"
-                "$<TARGET_FILE:stressforge>"
-                "${CMAKE_CURRENT_SOURCE_DIR}/examples/sol_ok.cpp"
-                "${CMAKE_CURRENT_SOURCE_DIR}/examples/brute.cpp"
-                --regression-dir "${CMAKE_CURRENT_SOURCE_DIR}/tests/regression"
-                --validator "${CMAKE_CURRENT_SOURCE_DIR}/examples/validator.py"
-                --out "${CMAKE_CURRENT_BINARY_DIR}/regression-smoke"
-        )
-    endif()
+    add_test(
+        NAME stressforge_cli_smoke
+        COMMAND stressforge
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/sol_ok.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/brute.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/gen.cpp"
+            --validator "${CMAKE_CURRENT_SOURCE_DIR}/examples/validator.cpp"
+            --tests 8 --seed 10 --jobs 1
+            --out "${CMAKE_CURRENT_BINARY_DIR}/cli-smoke"
+    )
+    add_test(
+        NAME stressforge_regression_smoke
+        COMMAND stressforge
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/sol_ok.cpp"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/brute.cpp"
+            --regression-dir "${CMAKE_CURRENT_SOURCE_DIR}/tests/regression"
+            --validator "${CMAKE_CURRENT_SOURCE_DIR}/examples/validator.cpp"
+            --out "${CMAKE_CURRENT_BINARY_DIR}/regression-smoke"
+    )
 endif()
