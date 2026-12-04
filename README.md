@@ -24,6 +24,7 @@ bug: Kadane's algorithm with `best = 0` on an all-negative array.
 - Compiles C++ (content-hashed cache, so unchanged files are never rebuilt); also accepts `.py` scripts and prebuilt binaries
 - Time limit (`--tl`) and memory limit (`--ml`, via `RLIMIT_AS`) with distinct `TLE` / `MLE` / `RE` / `WA` verdicts
 - Parallel execution (`-j`) with deterministic results: the reported failure is always the lowest failing seed
+- Regression suites from existing `.in` files, run before generated tests
 - Custom checkers for problems with several valid answers, and float tolerance (`--eps`)
 - Input validator support so shrinking never drifts into illegal inputs
 - Zero runtime dependencies
@@ -56,18 +57,36 @@ The example files are for maximum subarray sum; they are not universal implement
 Adapt the generator and brute-force solution to the same input format and constraints as
 your problem. Add `--validator PATH_TO_VALIDATOR` when you have an input validator.
 
+To rerun saved inputs as a regression suite, put `.in` files in a directory and run
+without a generator:
+
+```cmd
+py -m stressforge path\to\solution.cpp path\to\brute.cpp --regression-dir tests\regression
+```
+
+To run those fixed inputs before new random tests, include the generator:
+
+```cmd
+py -m stressforge path\to\solution.cpp path\to\brute.cpp path\to\gen.cpp --regression-dir tests\regression -n 1000
+```
+
+Stressforge checks top-level `.in` files in alphabetical order before generated tests. To
+keep a discovered bug from returning, copy `stress_out\min.in` into the regression
+directory. A failure from a saved input names that file in the console and `report.json`.
+
 On Linux or macOS, the equivalent command after installation is:
 
 ```bash
-stressforge SOL BRUTE GEN [-n 1000] [--seed 1] [--tl 2] [--ml 256] [-j 8]
+stressforge SOL BRUTE [GEN] [--regression-dir DIR] [-n 1000] [--seed 1] [--tl 2] [--ml 256] [-j 8]
                           [--checker chk.cpp] [--validator val.py] [--eps 1e-6]
 ```
 
 | File | Contract |
 |------|----------|
-| `SOL` | candidate solution; reads one generated test from stdin |
+| `SOL` | candidate solution; reads one test from stdin |
 | `GEN` | takes the seed as `argv[1]`, prints one test to stdout |
 | `BRUTE` | trusted slow solution; reads the same input from stdin |
+| `--regression-dir` | directory of saved `.in` files; GEN may be omitted for regression-only runs |
 | `--checker` | `chk <input> <sol_out> <brute_out>`, exit 0 = accepted |
 | `--validator` | reads the test on stdin, exit 0 = legal input |
 
