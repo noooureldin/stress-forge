@@ -1,4 +1,5 @@
 #include "stressforge/core.hpp"
+#include "stressforge/paths.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -20,6 +21,15 @@ void test_tokens_match() {
             "epsilon should allow close numeric tokens");
     require(!stressforge::tokens_match("1.1", "1", 1e-6),
             "epsilon should reject distant numeric tokens");
+}
+
+void test_path_extensions() {
+    require(stressforge::paths::extension("solution.CPP") == ".cpp",
+            "source extensions should be case-insensitive");
+    require(stressforge::paths::stem("solution.CPP") == "solution",
+            "uppercase extensions should not affect the file stem");
+    require(stressforge::paths::extension(".hidden") == "",
+            "a leading dot should not be treated as an extension");
 }
 
 void test_shrink() {
@@ -71,6 +81,7 @@ void test_shrink_budget() {
 int main() {
     try {
         test_tokens_match();
+        test_path_extensions();
         test_shrink();
         test_shrink_budget();
     } catch (const std::exception& error) {

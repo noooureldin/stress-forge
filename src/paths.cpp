@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cerrno>
+#include <cctype>
 #include <cstdlib>
 #include <stdexcept>
 
@@ -128,7 +129,10 @@ std::string extension(const std::string& path) {
     if (dot == std::string::npos || dot == 0) {
         return "";
     }
-    return name.substr(dot);
+    std::string result = name.substr(dot);
+    std::transform(result.begin(), result.end(), result.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return result;
 }
 
 std::string stem(const std::string& path) {
