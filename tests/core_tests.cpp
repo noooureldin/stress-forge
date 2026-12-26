@@ -93,6 +93,14 @@ void test_shrink_budget() {
         },
         3);
     require(result.evaluations <= 3 && calls <= 3, "shrinker must respect its test budget");
+
+    bool rejected_negative_budget = false;
+    try {
+        stressforge::shrink("input", [](const std::string&) { return true; }, -1);
+    } catch (const std::invalid_argument&) {
+        rejected_negative_budget = true;
+    }
+    require(rejected_negative_budget, "shrinker should reject a negative test budget");
 }
 
 }  // namespace

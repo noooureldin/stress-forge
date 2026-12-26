@@ -219,6 +219,9 @@ void simplify_integers(
 ShrinkResult shrink(const std::string& input,
                     const std::function<bool(const std::string&)>& still_fails,
                     int max_tests) {
+    if (max_tests < 0) {
+        throw std::invalid_argument("max_tests must be non-negative");
+    }
     std::unordered_map<std::string, bool> cache;
     int evaluations = 0;
     auto check = [&](const std::string& candidate) {
