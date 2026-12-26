@@ -27,6 +27,9 @@ bool token_equal(const std::string& got, const std::string& expected, double eps
         if (got_end != got.size() || expected_end != expected.size()) {
             return false;
         }
+        if (std::isinf(got_value) || std::isinf(expected_value)) {
+            return got_value == expected_value;
+        }
         return std::abs(got_value - expected_value) <=
                eps * std::max(1.0, std::abs(expected_value));
     } catch (const std::invalid_argument&) {

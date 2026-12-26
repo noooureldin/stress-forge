@@ -22,6 +22,12 @@ void test_tokens_match() {
             "epsilon should allow close numeric tokens");
     require(!stressforge::tokens_match("1.1", "1", 1e-6),
             "epsilon should reject distant numeric tokens");
+    require(stressforge::tokens_match("inf", "infinity", 1e-6),
+            "equivalent positive infinities should match");
+    require(stressforge::tokens_match("-inf", "-infinity", 1e-6),
+            "equivalent negative infinities should match");
+    require(!stressforge::tokens_match("inf", "-infinity", 1e-6),
+            "infinities with different signs should not match");
 }
 
 void test_path_extensions() {
