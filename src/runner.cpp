@@ -38,7 +38,11 @@ std::string content_key(const std::string& source,
     while (file.get(ch)) {
         add_byte(static_cast<unsigned char>(ch));
     }
-    for (unsigned char value : standard + flags) {
+    for (unsigned char value : standard) {
+        add_byte(value);
+    }
+    add_byte(0);
+    for (unsigned char value : flags) {
         add_byte(value);
     }
     std::ostringstream result;
