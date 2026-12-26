@@ -220,6 +220,9 @@ void create_directories(const std::string& path) {
 std::vector<std::string> files_with_extension(const std::string& directory,
                                               const std::string& suffix) {
     std::vector<std::string> files;
+    std::string normalized_suffix = suffix;
+    std::transform(normalized_suffix.begin(), normalized_suffix.end(), normalized_suffix.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
 #ifdef _WIN32
     WIN32_FIND_DATAA entry{};
     const std::string pattern = join(directory, "*");
@@ -229,7 +232,7 @@ std::vector<std::string> files_with_extension(const std::string& directory,
     }
     do {
         if ((entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0 &&
-            extension(entry.cFileName) == suffix) {
+            extension(entry.cFileName) == normalized_suffix) {
             files.push_back(join(directory, entry.cFileName));
         }
     } while (FindNextFileA(search, &entry));
@@ -241,7 +244,7 @@ std::vector<std::string> files_with_extension(const std::string& directory,
     }
     while (dirent* entry = readdir(stream)) {
         const std::string name = entry->d_name;
-        if (extension(name) == suffix) {
+        if (extension(name) == normalized_suffix) {
             const std::string path = join(directory, name);
             struct stat info{};
             if (stat(path.c_str(), &info) == 0 && S_ISREG(info.st_mode)) {

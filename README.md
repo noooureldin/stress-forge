@@ -112,8 +112,9 @@ To run those fixed inputs and then generate more:
 build\stressforge.exe path\to\solution.cpp path\to\brute.cpp path\to\gen.cpp --regression-dir tests\regression -n 1000
 ```
 
-Place `.in` files directly in the regression directory. When a regression file fails,
-Stressforge includes its name in the console output and `report.json`.
+Place `.in` files directly in the regression directory. The extension match is
+case-insensitive. When a regression file fails, Stressforge includes its name in the
+console output and `report.json`.
 
 ## Results
 

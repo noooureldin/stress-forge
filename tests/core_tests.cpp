@@ -1,6 +1,7 @@
 #include "stressforge/core.hpp"
 #include "stressforge/paths.hpp"
 
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -30,6 +31,18 @@ void test_path_extensions() {
             "uppercase extensions should not affect the file stem");
     require(stressforge::paths::extension(".hidden") == "",
             "a leading dot should not be treated as an extension");
+}
+
+void test_files_with_extension() {
+    stressforge::TemporaryDirectory directory;
+    const std::string input_path = stressforge::paths::join(directory.path(), "case.IN");
+    {
+        std::ofstream input(input_path);
+        require(static_cast<bool>(input), "test input file should be created");
+    }
+    const auto files = stressforge::paths::files_with_extension(directory.path(), ".in");
+    require(files.size() == 1 && stressforge::paths::filename(files.front()) == "case.IN",
+            "regression file discovery should match uppercase extensions");
 }
 
 void test_shrink() {
@@ -82,6 +95,7 @@ int main() {
     try {
         test_tokens_match();
         test_path_extensions();
+        test_files_with_extension();
         test_shrink();
         test_shrink_budget();
     } catch (const std::exception& error) {
